@@ -1,109 +1,94 @@
+
+
 # Synthesis of a Common Symbolic Language
 
 **Sema | Shared Meaning**
 
 A mathematical framework for constructing a common symbolic language through which distinct AI agents can express, exchange, and interpret meaning, with sparse autoencoder analysis of their internal representations.
 
-## Research Motivation
+## Research question
 
-Shared Meaning investigates whether a common symbolic syntax can support consistent interpretation across AI agents with different internal representations.
+Can agents using different language-model checkpoints communicate through a shared, compositional symbolic structure? Can we distinguish similarity caused by shared wording from similarity associated with the intended interpretation?
 
-Rather than assuming that identical words imply identical meaning, the framework compares sparse activation patterns and token-level geometry while controlling for shared vocabulary and syntax. The longer-term objective is to determine whether meaningful structure persists as dialogue context changes and whether agents can interpret genuinely new combinations.
+Sema begins with a controlled, authored vocabulary and grammar. Messages encode a subject, relation, target, and communicative stance. The aim is to progress from recorded exchanges toward independently generated and interpreted novel combinations.
 
-## Mathematical Framework
+## Method
 
-Sema begins with a controlled, authored vocabulary and compositional grammar. Each symbolic expression contains four grammatical components:
+- **Symbolic dialogue:** controlled exchanges between Qwen3-0.6B and Qwen3-1.7B.
+- **Sparse autoencoder (SAE):** independent, frozen 96-feature probes of recorded transformer activity for each model.
+- **Representation geometry:** principal-component projections of decoder directions; an activation-weighted terrain and decoder-node view.
+- **Within-model continuity:** cosine similarity between mean feature vectors on successive turns.
+- **Across-model comparison:** linear centered kernel alignment (CKA) between aligned token-level hidden states, with shuffled-token and different-line controls.
 
-- Subject
-- Relation
-- Target
-- Communicative stance
+The interactive demonstration separates the recorded source data from presentation effects and supports a progressive teaching interface. Its longer 12-turn rehearsal includes authored follow-ups, not new model activation measurements.
 
-These components provide a structured representation of meaning while allowing permitted combinations to be explored beyond individual memorized phrases.
+## Preliminary observations
 
-## Methodology
-
-- **Inter-agent dialogue:** controlled symbolic exchanges between Qwen3-0.6B and Qwen3-1.7B.
-- **Sparse autoencoders (SAEs):** independent, frozen 96-feature probes of recorded transformer activations.
-- **Principal component analysis (PCA):** geometric projection of learned decoder directions into three-dimensional space.
-- **Cosine similarity:** measurement of activation-pattern continuity between dialogue turns.
-- **Centered kernel alignment (CKA):** comparison of token-level representational geometry across models.
-- **Experimental controls:** token-order shuffling and different-line comparisons to distinguish meaningful structure from shared vocabulary and syntax.
-
-## Preliminary Results
-
-| Measurement | Descriptive mean |
+| Metric | Descriptive mean |
 | --- | ---: |
-| SAE reconstruction R² — Qwen3-0.6B | 0.272 |
-| SAE reconstruction R² — Qwen3-1.7B | 0.242 |
-| Same-history CKA | 0.970 |
-| Expected token-order shuffled CKA | 0.765 |
-| Same-history CKA in matched control subset | 0.972 |
-| Different-line control CKA | 0.928 |
+| SAE reconstruction R², Qwen3-0.6B | 0.272 |
+| SAE reconstruction R², Qwen3-1.7B | 0.242 |
+| Same-history CKA, 126 matched histories | 0.970 |
+| Expected token-order shuffled CKA, 126 histories | 0.765 |
+| Same-history CKA in different-line control subset, 92 histories | 0.972 |
+| Different-line control CKA, matched turn depth and token count | 0.928 |
 
-These results were obtained from 126 distinct recorded histories per model across 64 selectable six-turn dialogue paths. The different-line comparison was available for 92 histories.
+The 64 selectable six-turn paths share 126 distinct recorded histories per model; they are not 64 independent experiments. In particular, the different-line control is already high. These observations describe representational geometry, not translation accuracy or proof of shared understanding.
 
-The relatively high different-line control suggests that common tokens and grammatical structure contribute substantially to representational alignment. This motivates further investigation of contextual interpretation, rather than treating similarity alone as proof of shared understanding.
+## Stance Geometry: Does a question-to-affirmation direction generalize?
 
-## Interactive Visualization
+Inspired by Li et al., [The Geometry of Concepts: Sparse Autoencoder Feature Structure](https://doi.org/10.3390/e27040344) (2025), I tested whether a grammatical operation corresponds to a consistent direction in Qwen's activation space.
 
-The research dashboard provides:
+For a fixed proposition $p$, define the difference between the affirming and questioning representations:
 
-- Three-dimensional SAE decoder representations
-- Activation-weighted terrain visualizations
-- Symbolic dialogue with English interpretation
-- Token-level feature activity and similarity metrics
-- Progressive bilingual language lessons
-- Experimental compositional exercises
+$$
+\Delta(p)=h(p,\mathrm{affirmation})-h(p,\mathrm{question}).
+$$
 
-The extended 12-turn demonstration combines six archived dialogue turns with six authored follow-up turns. The latter do not represent additional measured Qwen activations.
+Train a reference direction on the other content groups and compare it with a held-out difference using cosine similarity. The crucial control reverses the meanings assigned to the two stance symbols while maintaining the **semantic direction** (question to affirmation). This distinguishes a codebook-stable operation from a direction tied to symbol identity.
 
-## Future Research
+The pilot used 23 content triples across four held-out groups (15 wholly new triples), two marker choices and two code assignments: 92 prompt evaluations per pinned Qwen checkpoint. Within each mapping, the paired inputs differed by exactly one marker token. We also measured a later, identical probe-token position. The pre-marker activations were identical in the paired counterfactuals.
 
-The next phase will investigate:
+| Measurement: mean held-out cosine to standard-map reference | Qwen3-0.6B | Qwen3-1.7B |
+| --- | ---: | ---: |
+| Marker hidden state, original mapping | +0.964 | +0.932 |
+| Marker hidden state, meaning-swapped mapping | -0.755 | -0.510 |
+| Identical downstream probe, original mapping | +0.813 | +0.514 |
+| Identical downstream probe, meaning-swapped mapping | -0.598 | -0.516 |
+| Marker SAE code, original mapping | +0.974 | +0.944 |
+| Marker SAE code, meaning-swapped mapping | -0.719 | -0.635 |
+| Downstream SAE code, original mapping | +0.792 | +0.511 |
+| Downstream SAE code, meaning-swapped mapping | -0.654 | -0.581 |
 
-- Independent generation and interpretation of previously unseen symbolic combinations
-- Persistence and recurrence of sparse activation structures
-- Contextual disambiguation under matched linguistic conditions
-- Bidirectional communication between distinct AI agents
-- Separation of semantic interpretation from literal dictionary lookup
+Behavioral checks used forced-choice model logits, not generated translations. The original fixed-label classifier always favored the statement answer on both checkpoints (balanced accuracy 50%). A separate label-order-counterbalanced diagnostic was run on eight wholly new triples to check response-label bias; ties were not counted as correct. The two tests are reported separately:
 
-## Methods and Results
+| Check | Qwen3-0.6B | Qwen3-1.7B |
+| --- | ---: | ---: |
+| fixed-label standard | 23/46 | 23/46 |
+| fixed-label swapped | 23/46 | 23/46 |
+| paired-label diagnostic, standard | 8/16 (0 ties) | 8/16 (0 ties) |
+| paired-label diagnostic, swapped | 6/16 (5 ties) | 8/16 (0 ties) |
 
-- [Selected mathematical derivations](math.md)
-- [4K methods and results video](Sema_Methods_and_Results.mp4)
+The direction is consistent under the fixed mapping but points broadly opposite under the changed assignment in both checkpoints. It is therefore **not invariant to the codebook**. The downstream probe and SAE comparisons further characterize where symbol-sensitive structure persists. The behavioral checks are not evidence of a fluent shared language; the geometric result alone cannot establish a causal semantic operation.
 
-## Research Scope
+This is a bounded experiment with dependent observations and no claim of statistical significance or biological analogy. A stronger test would require independently verified meaning judgments and matched context interventions. See the [stance-geometry results video](Sema_Stance_Geometry_Results.mp4).
 
-This is an exploratory computational research project. The current results describe representational geometry and do not establish spontaneous language emergence, general fluency, or causal semantic understanding.
+## Research direction
 
-Selected mathematical methods and results are provided for technical discussion. The complete codebook, detailed grammar constraints, training corpus, model prompts, probe weights, and implementation remain private.
+The next step is a matched sender–receiver evaluation on previously unseen, permitted combinations, separating literal dictionary lookup from contextual interpretation. Future tests should include vocabulary-matched alternatives, fixed final questions with different earlier histories, unsupported-combination controls, and independently scored behavioral answers. Live voice and avatar delivery are interface components, not evidence of semantic performance.
 
-Constructive scientific questions and discussion are welcome. Done in collaboration with GPT 6.3 Astra Pro.
+## Selected references
 
-## References and Related Research
+- Li et al. (2025), [The Geometry of Concepts: Sparse Autoencoder Feature Structure](https://doi.org/10.3390/e27040344), Entropy. Geometric organization in SAE features.
+- Bricken et al. (2023), [Towards Monosemanticity: Decomposing Language Models With Dictionary Learning](https://transformer-circuits.pub/2023/monosemantic-features). Sparse dictionary-learning background.
+- Kornblith et al. (2019), [Similarity of Neural Network Representations Revisited](https://proceedings.mlr.press/v97/kornblith19a.html), ICML. CKA methodology.
+- Hewitt and Liang (2019), [Designing and Interpreting Probes with Control Tasks](https://aclanthology.org/D19-1275/), EMNLP-IJCNLP. Diagnostic controls.
+- Lazaridou et al. (2017), [Multi-Agent Cooperation and the Emergence of (Natural) Language](https://arxiv.org/abs/1612.07182), ICLR. Multi-agent communication.
+- Lake and Baroni (2018), [Generalization without Systematicity: On the Compositional Skills of Sequence-to-Sequence Recurrent Networks](https://proceedings.mlr.press/v80/lake18a.html), ICML. Compositional generalization.
 
-1. Lazaridou, A., Peysakhovich, A., & Baroni, M. (2017).
-   [Multi-Agent Cooperation and the Emergence of (Natural) Language](https://arxiv.org/abs/1612.07182).
-   International Conference on Learning Representations (ICLR).
-   — Multi-agent communication and the emergence of symbolic conventions.
+## Project material
 
-2. Lake, B. M., & Baroni, M. (2018).
-   [Generalization without Systematicity: On the Compositional Skills of Sequence-to-Sequence Recurrent Networks](https://proceedings.mlr.press/v80/lake18a.html).
-   International Conference on Machine Learning (ICML).
-   — Compositional generalization to previously unseen combinations.
+- [Mathematical overview](math.md)
+- [Methods and results video](Sema_Methods_and_Results.mp4)
 
-3. Kornblith, S., Norouzi, M., Lee, H., & Hinton, G. (2019).
-   [Similarity of Neural Network Representations Revisited](https://proceedings.mlr.press/v97/kornblith19a.html).
-   International Conference on Machine Learning (ICML).
-   — Centered kernel alignment and cross-model representational similarity.
-
-4. Hewitt, J., & Liang, P. (2019).
-   [Designing and Interpreting Probes with Control Tasks](https://aclanthology.org/D19-1275/).
-   EMNLP-IJCNLP.
-   — Control tasks for separating linguistic information from memorization.
-
-5. Bricken, T., et al. (2023).
-   [Towards Monosemanticity: Decomposing Language Models With Dictionary Learning](https://transformer-circuits.pub/2023/monosemantic-features).
-   Technical research report.
-   — Sparse autoencoders and interpretable feature representations.
+The full codebook, exact grammar constraints, training corpus, model prompts, probe weights, and implementation remain private. This repository presents selected methods and results rather than a full reproducibility release. Technical questions and constructive discussion are welcome.
