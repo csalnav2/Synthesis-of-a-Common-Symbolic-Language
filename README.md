@@ -79,4 +79,31 @@ This is an exploratory computational research project. The current results descr
 
 Selected mathematical methods and results are provided for technical discussion. The complete codebook, detailed grammar constraints, training corpus, model prompts, probe weights, and implementation remain private.
 
-Constructive scientific questions and discussion are welcome.
+Constructive scientific questions and discussion are welcome. Done in collaboration with GPT 6.3 Astra Pro.
+
+## References and Related Research
+
+1. Lazaridou, A., Peysakhovich, A., & Baroni, M. (2017).
+   [Multi-Agent Cooperation and the Emergence of (Natural) Language](https://arxiv.org/abs/1612.07182).
+   International Conference on Learning Representations (ICLR).
+   — Multi-agent communication and the emergence of symbolic conventions.
+
+2. Lake, B. M., & Baroni, M. (2018).
+   [Generalization without Systematicity: On the Compositional Skills of Sequence-to-Sequence Recurrent Networks](https://proceedings.mlr.press/v80/lake18a.html).
+   International Conference on Machine Learning (ICML).
+   — Compositional generalization to previously unseen combinations.
+
+3. Kornblith, S., Norouzi, M., Lee, H., & Hinton, G. (2019).
+   [Similarity of Neural Network Representations Revisited](https://proceedings.mlr.press/v97/kornblith19a.html).
+   International Conference on Machine Learning (ICML).
+   — Centered kernel alignment and cross-model representational similarity.
+
+4. Hewitt, J., & Liang, P. (2019).
+   [Designing and Interpreting Probes with Control Tasks](https://aclanthology.org/D19-1275/).
+   EMNLP-IJCNLP.
+   — Control tasks for separating linguistic information from memorization.
+
+5. Bricken, T., et al. (2023).
+   [Towards Monosemanticity: Decomposing Language Models With Dictionary Learning](https://transformer-circuits.pub/2023/monosemantic-features).
+   Technical research report.
+   — Sparse autoencoders and interpretable feature representations.
